@@ -30,6 +30,7 @@
   --t:.18s cubic-bezier(.2,.8,.3,1);
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{font-size:15px;background:var(--bg)} body.grande{font-size:17.5px}
 body{margin:0;min-height:100vh;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--texto);
   background:
@@ -171,6 +172,46 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vacio .mosaico::after{display:none}
 .vacio b{display:block;color:var(--texto);font-size:1.05rem;margin-bottom:.25rem}
 
+/* ---------- Vista Lista / Mapa ---------- */
+.vistas{display:flex;background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-md);padding:4px;gap:2px}
+.vistas button{border:none;background:transparent;color:var(--texto-2);font-weight:600;font-size:.86rem;padding:.45rem .75rem;border-radius:9px;display:flex;align-items:center;gap:.4rem;transition:var(--t)}
+.vistas button .i{width:16px;height:16px}
+.vistas button.activo{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(59,130,246,.35)}
+.mapa{display:grid;grid-template-columns:1fr 300px;gap:1rem}
+.lienzo{position:relative;background:radial-gradient(circle at 50% 50%,rgba(6,182,212,.08),transparent 60%),var(--sup);border:1px solid var(--linea);border-radius:var(--r-xl);overflow:hidden;min-height:420px}
+.lienzo svg{display:block;width:100%;height:auto}
+.lienzo .anillo-m{fill:none;stroke:var(--linea-2);stroke-dasharray:3 5}
+.lienzo .eti-m{fill:var(--texto-3);font-size:11px;font-weight:600;font-family:Inter,system-ui,sans-serif;paint-order:stroke;stroke:#111A2E;stroke-width:4px}
+.lienzo .enlace{fill:none;stroke-width:1.6;stroke-dasharray:4 5;opacity:.7;animation:flujo 1.2s linear infinite}
+@keyframes flujo{to{stroke-dashoffset:-18}}
+.lienzo .enlace.yo{stroke-dasharray:none;stroke-width:2.4;opacity:1;animation:none}
+.lienzo .nodo{cursor:pointer;transition:transform .2s}
+.lienzo .nodo:hover .fondo-n{stroke-width:3}
+.lienzo .nom{fill:var(--texto);font-size:12px;font-weight:600;font-family:Inter,system-ui,sans-serif;paint-order:stroke;stroke:#111A2E;stroke-width:4px}
+.lienzo .det{fill:var(--texto-3);font-size:10.5px;font-family:Inter,system-ui,sans-serif}
+.lienzo .onda{fill:none;stroke:var(--primario-2);opacity:0;transform-origin:center;transform-box:fill-box;animation:ondaR 2.4s ease-out infinite}
+.lienzo .onda.o2{animation-delay:1.2s}
+@keyframes ondaR{0%{opacity:.6;transform:scale(.6)}100%{opacity:0;transform:scale(2.4)}}
+.leyenda{padding:.2rem 1rem .9rem;display:flex;justify-content:center;flex-wrap:wrap;gap:.3rem .9rem;font-size:.75rem;color:var(--texto-3)}
+.leyenda span{display:inline-flex;align-items:center;gap:.35rem}
+.leyenda i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.panel-senal{display:flex;flex-direction:column;gap:.8rem}
+.tarjeta-s{background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-xl);padding:1.1rem}
+.tarjeta-s h4{margin:0 0 .2rem;font-size:.8rem;color:var(--texto-3);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.distancia{font-size:2.4rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.distancia small{font-size:1rem;color:var(--texto-2);font-weight:600;margin-left:.2rem}
+.barras{display:flex;align-items:flex-end;gap:4px;height:26px;margin:.5rem 0}
+.barras span{flex:1;border-radius:3px;background:var(--sup-3);transition:background .3s}
+.barras span:nth-child(1){height:25%} .barras span:nth-child(2){height:45%} .barras span:nth-child(3){height:65%} .barras span:nth-child(4){height:85%} .barras span:nth-child(5){height:100%}
+.calidad{display:flex;justify-content:space-between;font-size:.88rem;color:var(--texto-2)}
+.calidad b{color:var(--texto)}
+.vivo{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--ok);font-weight:600;margin-top:.6rem}
+.vivo::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);animation:parpadeo 1.2s infinite}
+@keyframes parpadeo{50%{opacity:.25}}
+.explica{font-size:.82rem;color:var(--texto-3);line-height:1.5}
+.explica b{color:var(--texto-2);font-weight:600}
+@media(max-width:860px){.mapa{grid-template-columns:1fr}.lienzo{min-height:0}}
+
 /* Colores de cada tipo de aparato */
 .h-phone{--h:#3B82F6} .h-tablet{--h:#6366F1} .h-laptop{--h:#8B5CF6} .h-desktop{--h:#A855F7} .h-tv{--h:#EC4899}
 .h-gamepad{--h:#22C55E} .h-printer{--h:#64748B} .h-speaker{--h:#F97316} .h-watch{--h:#14B8A6} .h-camera{--h:#EF4444}
@@ -249,6 +290,7 @@ footer .i{width:14px;height:14px}
   .stats{gap:.5rem} .stat{padding:.7rem;text-align:center} .stat .cab{justify-content:center;flex-direction:column;gap:.3rem}
   .boton-escanear .btn{width:100%}
   .segmentos{margin-left:0;width:100%}
+  .vistas{margin-left:auto}
   .grilla{grid-template-columns:1fr}
   .fondo{align-items:flex-end;padding:0}
   .hoja{border-radius:24px 24px 0 0;max-height:92vh;padding:1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));animation:subeHoja .3s cubic-bezier(.2,.9,.3,1)}
@@ -299,6 +341,10 @@ footer .i{width:14px;height:14px}
 
   <div class="seccion">
     <h2>Dispositivos</h2>
+    <div class="vistas" id="vistas">
+      <button class="activo" data-v="lista"><i data-i="list"></i>Lista</button>
+      <button data-v="mapa"><i data-i="map"></i>Mapa</button>
+    </div>
     <div class="segmentos" id="segmentos">
       <button class="activo" data-f="todos">En línea <span class="n" id="sTodos">0</span></button>
       <button data-f="conocido">Conocidos <span class="n" id="sConocido">0</span></button>
@@ -307,6 +353,24 @@ footer .i{width:14px;height:14px}
     </div>
   </div>
   <section class="grilla" id="grilla"></section>
+  <section class="mapa" id="mapa" hidden>
+    <div class="lienzo" id="lienzo"></div>
+    <aside class="panel-senal">
+      <div class="tarjeta-s">
+        <h4 id="sTit">Tu distancia al router</h4>
+        <div class="distancia" id="sDist">—</div>
+        <div class="barras" id="sBarras"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="calidad"><span>Señal</span><b id="sCal">—</b></div>
+        <div class="calidad"><span>Intensidad</span><b id="sDbm">—</b></div>
+        <div class="calidad"><span>Banda</span><b id="sBanda">—</b></div>
+        <div class="vivo" id="sVivo">En vivo · camina por la casa</div>
+      </div>
+      <div class="tarjeta-s explica">
+        <b>¿Cómo se calcula?</b> La distancia sale de la intensidad de la señal WiFi que recibe este equipo. Es <b>aproximada</b>: paredes, puertas y muebles la cambian.<br><br>
+        <b>Los otros aparatos</b> no envían su señal a este equipo, así que no se puede medir su distancia en metros. En el mapa, el color de su línea indica qué tan rápido responden en la red.
+      </div>
+    </aside>
+  </section>
 
   <footer><i data-i="lock"></i>Solo funciona en tu propia red · Tus datos se quedan en tu celular</footer>
 </div>
@@ -407,6 +471,8 @@ const P = {
   lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   wifi:'<path d="M5 12.6a11 11 0 0 1 14 0M1.4 9a16 16 0 0 1 21.2 0M8.5 16.1a6 6 0 0 1 7 0M12 20h.01"/>',
   smartphone:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  map:'<path d="M3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/>',
   sparkles:'<path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/>'
 };
 const ic = (k) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[k]||P.unknown}</svg>`;
@@ -420,7 +486,7 @@ const mosaico = (v, extra="") => `<div class="mosaico h-${clave(v)} ${extra}">${
 
 let datos = {dispositivos: [], red: {}};
 let filtro = "todos", actual = null, iconoSel = "phone", marcaSel = 0;
-let sonido = true, autoTimer = null, buscando = false;
+let sonido = true, autoTimer = null, buscando = false, vista = "lista", senalTimer = null;
 
 const MARCAS = [
   {n:"Claro · Huawei",
@@ -531,6 +597,121 @@ function pintarPuntos(enLinea){
   }).join("");
 }
 
+/* ---------- Mapa ---------- */
+const COLOR_EST = {conocido:"#22C55E", nuevo:"#F59E0B", bloqueado:"#F43F5E"};
+function distancia(s){
+  if(!s || s.rssi==null) return null;
+  const ref = (s.frecuencia||2400) >= 4900 ? -47 : -40;   // señal típica a 1 m
+  const d = Math.pow(10, (ref - s.rssi) / (10 * 3.0));     // 3.0 = casa con paredes
+  return Math.min(Math.max(d, 0.5), 60);
+}
+const fmtM = d => d < 3 ? d.toFixed(1).replace(".", ",") : Math.round(d).toString();
+function calidad(rssi){
+  if(rssi >= -50) return [5,"Excelente","#22C55E"];
+  if(rssi >= -60) return [4,"Muy buena","#22C55E"];
+  if(rssi >= -67) return [3,"Buena","#06B6D4"];
+  if(rssi >= -75) return [2,"Regular","#F59E0B"];
+  return [1,"Débil","#F43F5E"];
+}
+function colorLat(ms){
+  if(ms==null) return "#6B7894";
+  if(ms < 10) return "#22C55E";
+  if(ms < 60) return "#06B6D4";
+  if(ms < 200) return "#F59E0B";
+  return "#F43F5E";
+}
+function nodoSVG(x, y, r, k, borde, extra){
+  const s = (r*2)/24*0.55, o = 12*s;
+  return `<circle class="fondo-n" cx="${x}" cy="${y}" r="${r}" fill="#111A2E" stroke="${borde}" stroke-width="2"/>
+    <circle cx="${x}" cy="${y}" r="${r-4}" fill="${borde}" fill-opacity=".14"/>
+    <g transform="translate(${x-o} ${y-o}) scale(${s})" fill="none" stroke="${borde}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[k]||P.unknown}</g>${extra||""}`;
+}
+function pintarMapa(){
+  const cont = $("#lienzo"); if(!cont) return;
+  const W = Math.max(cont.clientWidth, 300), chico = W < 520, k = chico ? 0.74 : 1;
+  const H = Math.round(chico ? W*1.02 : Math.min(Math.max(W*0.72, 420), 600));
+  const cx = W/2, cy = H/2, R = Math.min(W, H)/2 - (chico ? 52 : 66);
+  const rR = 30*k, rN = 22*k, rY = 24*k;
+  const enLinea = datos.dispositivos.filter(d=>d.en_linea);
+  const yo = enLinea.find(d=>d.es_yo), router = enLinea.find(d=>d.es_router);
+  const otros = enLinea.filter(d=>!d.es_yo && !d.es_router);
+  const dist = distancia(datos.senal);
+  const MAXM = 25, rMin = rR + rY + 10;
+  const rDe = m => rMin + (R*0.80 - rMin) * Math.log1p(m) / Math.log1p(MAXM);
+  let g = "";
+  // anillos de metros
+  (chico ? [1,5,25] : [1,3,6,12,25]).forEach(m=>{ const rr=rDe(m); g += `<circle class="anillo-m" cx="${cx}" cy="${cy}" r="${rr}"/><text class="eti-m" x="${cx-rr*0.707-4}" y="${cy+rr*0.707+12}" text-anchor="end">${m} m</text>`; });
+  // otros aparatos en la órbita exterior
+  const n = otros.length, nodos = [];
+  otros.forEach((d,i)=>{
+    const a = -Math.PI/2 + (i+0.5)/Math.max(n,1) * Math.PI*2 + 0.35;
+    const x = cx + Math.cos(a)*R, y = cy + Math.sin(a)*R;
+    const col = colorLat(d.latencia_ms);
+    g += `<path class="enlace" stroke="${col}" d="M${cx} ${cy} L${x} ${y}"/>`;
+    nodos.push({d,x,y,col});
+  });
+  // este equipo, a la distancia estimada
+  let yoXY = null;
+  if(yo){
+    const rr = dist!=null ? rDe(dist) : R*0.8, a = -Math.PI*0.18;
+    yoXY = {x: cx + Math.cos(a)*rr, y: cy + Math.sin(a)*rr};
+    g += `<path class="enlace yo" stroke="#3B82F6" d="M${cx} ${cy} L${yoXY.x} ${yoXY.y}"/>`;
+  }
+  // router en el centro
+  g += `<circle class="onda" cx="${cx}" cy="${cy}" r="${rR}" stroke-width="2"/><circle class="onda o2" cx="${cx}" cy="${cy}" r="${rR}" stroke-width="2"/>`;
+  g += `<g class="nodo" data-mac="${router?esc(router.mac):""}">${nodoSVG(cx, cy, rR, "router", "#06B6D4")}
+        <text class="nom" x="${cx}" y="${cy+rR+16}" text-anchor="middle">${esc(router&&router.nombre||"Router")}</text></g>`;
+  // nodos
+  const corto = t => { t = String(t||""); return t.length > 16 ? t.slice(0,15)+"…" : t; };
+  nodos.forEach(({d,x,y,col})=>{
+    const ic2 = d.estado==="bloqueado" ? "blocked" : clave(d.icono), borde = COLOR_EST[d.estado] || "#3B82F6";
+    const lat = d.latencia_ms!=null ? `${Math.round(d.latencia_ms)} ms` : "sin dato";
+    const abajo = y > cy;
+    g += `<g class="nodo" data-mac="${esc(d.mac)}">${nodoSVG(x, y, rN, ic2, borde)}
+      <text class="nom" x="${x}" y="${abajo? y+rN+16 : y-rN-20}" text-anchor="middle">${esc(corto(d.nombre || (d.estado==="nuevo"?"Sin identificar":d.ip)))}</text>
+      <text class="det" x="${x}" y="${abajo? y+rN+30 : y-rN-7}" text-anchor="middle">${esc(lat)}</text></g>`;
+  });
+  if(yo && yoXY){
+    const et = dist!=null ? `≈ ${fmtM(dist)} m` : "sin señal WiFi";
+    const bx = Math.min(yoXY.x + rY + 6, W - 82);
+    g += `<g class="nodo" data-mac="${esc(yo.mac)}">${nodoSVG(yoXY.x, yoXY.y, rY, ANDROID?"phone":"laptop", "#3B82F6")}
+      <rect x="${bx}" y="${yoXY.y-17}" width="76" height="34" rx="9" fill="#3B82F6"/>
+      <text x="${bx+38}" y="${yoXY.y-3}" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Inter,system-ui,sans-serif">Tú</text>
+      <text x="${bx+38}" y="${yoXY.y+11}" text-anchor="middle" fill="#fff" font-size="11" font-family="Inter,system-ui,sans-serif">${et}</text></g>`;
+  }
+  cont.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Mapa de la red">${g}</svg>
+    <div class="leyenda"><span><i style="background:#3B82F6"></i>Tu distancia (m)</span><span>Respuesta:</span>
+    <span><i style="background:#22C55E"></i>rápida</span><span><i style="background:#06B6D4"></i>normal</span><span><i style="background:#F59E0B"></i>lenta</span><span><i style="background:#F43F5E"></i>muy lenta</span></div>`;
+  cont.querySelectorAll(".nodo[data-mac]").forEach(n=>n.addEventListener("click",()=>{
+    const d = buscar(n.dataset.mac); if(!d) return;
+    if(d.estado==="conocido") abrirMas(d.mac); else abrirMio(d.mac);
+  }));
+}
+function pintarSenal(){
+  const s = datos.senal, d = distancia(s), barras = document.querySelectorAll("#sBarras span");
+  if(!s){
+    $("#sDist").innerHTML = "—"; $("#sCal").textContent = "No disponible"; $("#sDbm").textContent = "—"; $("#sBanda").textContent = "—";
+    barras.forEach(b=>b.style.background=""); $("#sVivo").textContent = "Este equipo no está usando WiFi (¿va por cable?)"; return;
+  }
+  const [nb, txt, col] = calidad(s.rssi);
+  $("#sDist").innerHTML = `≈ ${fmtM(d)}<small>metros</small>`;
+  $("#sCal").textContent = txt; $("#sCal").style.color = col;
+  $("#sDbm").textContent = `${s.rssi} dBm`;
+  $("#sBanda").textContent = s.frecuencia ? (s.frecuencia >= 4900 ? "5 GHz" : "2,4 GHz") : "—";
+  barras.forEach((b,i)=> b.style.background = i < nb ? col : "");
+  $("#sVivo").textContent = "En vivo · camina por la casa";
+}
+async function refrescarSenal(){
+  try{ const r = await api("/api/senal"); datos.senal = r.senal || null; pintarSenal(); pintarMapa(); }catch(e){}
+}
+function cambiarVista(v){
+  vista = v;
+  document.querySelectorAll("#vistas button").forEach(b=>b.classList.toggle("activo", b.dataset.v===v));
+  $("#grilla").hidden = v!=="lista"; $("#mapa").hidden = v!=="mapa"; $("#segmentos").style.display = v==="lista" ? "" : "none";
+  clearInterval(senalTimer); senalTimer = null;
+  if(v==="mapa"){ pintarSenal(); pintarMapa(); refrescarSenal(); senalTimer = setInterval(refrescarSenal, 2000); }
+}
+
 function pintar(){
   const L = datos.dispositivos, enLinea = L.filter(d=>d.en_linea);
   const cuenta = e => L.filter(d=>d.estado===e && (e==="bloqueado"||d.en_linea)).length;
@@ -539,6 +720,7 @@ function pintar(){
     const n = cuenta(e); $("#c"+N).textContent = n; $("#s"+N).textContent = n;
   });
   pintarPuntos(enLinea);
+  if(vista==="mapa"){ pintarSenal(); pintarMapa(); }
 
   let lista = filtro==="todos" ? enLinea : L.filter(d=>d.estado===filtro && (filtro==="bloqueado"||d.en_linea));
   const g = $("#grilla");
@@ -570,7 +752,7 @@ function pintar(){
         <div class="disp-txt"><div class="disp-nom">${esc(nombre)}</div><div class="disp-sub">${esc(sub)}</div></div>
         <span class="chip ${d.estado}">${etiqueta[d.estado]||esc(d.estado)}</span></div>
       ${d.pista?`<div class="disp-pista">${ic("sparkles")}<span>${esc(d.pista)}</span></div>`:""}
-      <div class="disp-meta"><span>IP</span><code>${esc(d.ip||"—")}</code><span>MAC</span><code>${esc(mac)}</code></div>
+      <div class="disp-meta"><span>IP</span><code>${esc(d.ip||"—")}</code><span>MAC</span><code>${esc(mac)}</code>${d.latencia_ms!=null && !d.es_yo ? `<span>Respuesta</span><code style="color:${colorLat(d.latencia_ms)}">${Math.round(d.latencia_ms)} ms</code>` : ""}</div>
       <div class="disp-acc">${acc}</div>
     </article>`;
   }).join("");
@@ -670,7 +852,8 @@ function filtrar(f){
   filtro = f; document.querySelectorAll("#segmentos button").forEach(x=>x.classList.toggle("activo",x.dataset.f===f)); pintar();
 }
 document.querySelectorAll("#segmentos button").forEach(b=>b.onclick=()=>filtrar(b.dataset.f));
-document.querySelectorAll(".stat").forEach(b=>b.onclick=()=>{ filtrar(b.dataset.f); $("#segmentos").scrollIntoView({behavior:"smooth",block:"start"}); });
+document.querySelectorAll("#vistas button").forEach(b=>b.onclick=()=>cambiarVista(b.dataset.v));
+document.querySelectorAll(".stat").forEach(b=>b.onclick=()=>{ cambiarVista("lista"); filtrar(b.dataset.f); $("#segmentos").scrollIntoView({behavior:"smooth",block:"start"}); });
 $("#bRadar").onclick = ()=>escanear(false);
 $("#bSonido").onclick = e=>{
   sonido=!sonido; const b=e.currentTarget; b.classList.toggle("on",sonido);
@@ -683,7 +866,7 @@ $("#bAuto").onclick = e=>{
   else{ autoTimer=setInterval(()=>escanear(true),60000); b.classList.add("on"); toast("Revisaré tu red cada minuto", "eye"); escanear(true); }
 };
 let anchoRadar = 0;
-window.addEventListener("resize", ()=>{ const w=$("#radar").offsetWidth; if(w!==anchoRadar){ anchoRadar=w; pintarPuntos(datos.dispositivos.filter(d=>d.en_linea)); } });
+window.addEventListener("resize", ()=>{ const w=$("#radar").offsetWidth; if(w!==anchoRadar){ anchoRadar=w; pintarPuntos(datos.dispositivos.filter(d=>d.en_linea)); } if(vista==="mapa") pintarMapa(); });
 
 hidratar();
 api("/api/estado").then(r=>{ datos=r; datos.alarmas=[]; pintar(); pintarRed(); escanear(true); })

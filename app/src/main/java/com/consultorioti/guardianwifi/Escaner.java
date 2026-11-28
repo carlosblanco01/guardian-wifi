@@ -7,6 +7,8 @@ import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.RouteInfo;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -79,26 +81,53 @@ public class Escaner {
         return new String[]{miIp, router, base};
     }
 
-    private boolean vivo(String ip) {
+    private static final Pattern TIEMPO = Pattern.compile("time[=<]\\s*([\\d.]+)\\s*ms");
+
+    /** Devuelve el tiempo de respuesta en ms, o -1 si nadie respondió. */
+    private double vivo(String ip) {
         Process p = null;
         try {
             p = Runtime.getRuntime().exec(new String[]{"/system/bin/ping", "-c", "1", "-W", "1", ip});
-            if (p.waitFor(2, TimeUnit.SECONDS) && p.exitValue() == 0) return true;
+            if (p.waitFor(2, TimeUnit.SECONDS) && p.exitValue() == 0) {
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+                    String l;
+                    while ((l = br.readLine()) != null) sb.append(l).append('\n');
+                }
+                Matcher m = TIEMPO.matcher(sb);
+                return m.find() ? Double.parseDouble(m.group(1)) : 1;
+            }
         } catch (Exception ignored) {
         } finally {
             if (p != null) p.destroy();
         }
         for (int puerto : PUERTOS) {
+            long t0 = System.nanoTime();
             try (Socket s = new Socket()) {
                 s.connect(new InetSocketAddress(ip, puerto), 220);
-                return true;
+                return (System.nanoTime() - t0) / 1e6;
             } catch (ConnectException ce) {
                 String m = String.valueOf(ce.getMessage());
-                if (m.contains("ECONNREFUSED") || m.contains("refused")) return true; // respondió: existe
+                if (m.contains("ECONNREFUSED") || m.contains("refused")) return (System.nanoTime() - t0) / 1e6;
             } catch (Exception ignored) {
             }
         }
-        return false;
+        return -1;
+    }
+
+    /** Señal WiFi que recibe este celular. null si no se puede leer. */
+    public JSONObject senal() {
+        try {
+            WifiManager wm = (WifiManager) ctx.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wm == null) return null;
+            WifiInfo wi = wm.getConnectionInfo();
+            if (wi == null) return null;
+            int rssi = wi.getRssi();
+            if (rssi <= -127 || rssi >= 0) return null;
+            return new JSONObject().put("rssi", rssi).put("frecuencia", wi.getFrequency());
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** Solo funciona en Android 9 o anterior; en Android 10+ el sistema lo bloquea. */
@@ -172,12 +201,17 @@ public class Escaner {
         final String miIp = red[0], router = red[1], base = red[2];
 
         final Set<String> vivos = Collections.newSetFromMap(new ConcurrentHashMap<>());
+        final Map<String, Double> latencias = new ConcurrentHashMap<>();
         ExecutorService pool = Executors.newFixedThreadPool(48);
         for (int i = 1; i < 255; i++) {
             final String ip = base + i;
             if (ip.equals(miIp)) continue;
             pool.submit(() -> {
-                if (vivo(ip)) vivos.add(ip);
+                double ms = vivo(ip);
+                if (ms >= 0) {
+                    vivos.add(ip);
+                    latencias.put(ip, ms);
+                }
             });
         }
         pool.shutdown();
@@ -235,6 +269,9 @@ public class Escaner {
                 d.put("ip", ip).put("nombre_red", nombreRed).put("pista", adiv[1])
                         .put("ultima_vez", ahora).put("privada", mac != null && macPrivada(mac))
                         .put("es_router", esRouter).put("es_yo", esYo).put("sin_mac", sinMac || esYo);
+                if (esYo) d.put("latencia_ms", 0);
+                else if (latencias.containsKey(ip)) d.put("latencia_ms", latencias.get(ip));
+                else d.remove("latencia_ms");
             }
             almacen.guardarDb(db);
         }
@@ -245,6 +282,8 @@ public class Escaner {
         r.put("dispositivos", lista(db, enLinea));
         r.put("nuevos", nuevos);
         r.put("alarmas", alarmas);
+        JSONObject sen = senal();
+        if (sen != null) r.put("senal", sen);
         return r;
     }
 

@@ -63,6 +63,10 @@ public class MainActivity extends Activity {
                     if (ruta.equals("/api/escanear")) {
                         return respuesta(200, "application/json", escaner.escanear().toString());
                     }
+                    if (ruta.equals("/api/senal")) {
+                        JSONObject sen = escaner.senal();
+                        return respuesta(200, "application/json", new JSONObject().put("senal", sen == null ? JSONObject.NULL : sen).toString());
+                    }
                     if (ruta.equals("/api/estado")) {
                         return respuesta(200, "application/json", escaner.estado().toString());
                     }

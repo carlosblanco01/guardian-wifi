@@ -36,7 +36,7 @@ jobs:
       - name: Publicar descarga
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Guardián WiFi 1.0.${{ github.run_number }}
+          tag_name: v1.1.${{ github.run_number }}
+          name: Guardián WiFi 1.1.${{ github.run_number }}
           body: Descarga GuardianWiFi.apk en tu Android e instálalo (permite "instalar apps desconocidas").
           files: salida/GuardianWiFi.apk
