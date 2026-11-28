@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0F1C">
+<title>Guardián WiFi</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='a' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%233B82F6'/><stop offset='1' stop-color='%2306B6D4'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='url(%23a)'/><path d='M16 6.5l7.5 2.8v6c0 4.8-3.2 8-7.5 9.7-4.3-1.7-7.5-4.9-7.5-9.7v-6z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =================================================================
+   GUARDIÁN WiFi · Sistema de diseño (modo oscuro)
+   ================================================================= */
+:root{
+  --bg:#0A0F1C; --bg-2:#0D1426;
+  --sup:#111A2E; --sup-2:#16213A; --sup-3:#1C2946;
+  --linea:rgba(148,163,184,.12); --linea-2:rgba(148,163,184,.22);
+  --texto:#E8ECF4; --texto-2:#A3AEC4; --texto-3:#6B7894;
+
+  --primario:#3B82F6; --primario-2:#06B6D4; --primario-osc:#2563EB;
+  --grad:linear-gradient(135deg,#3B82F6 0%,#06B6D4 100%);
+
+  --ok:#22C55E;      --ok-bg:rgba(34,197,94,.12);
+  --alerta:#F59E0B;  --alerta-bg:rgba(245,158,11,.13);
+  --peligro:#F43F5E; --peligro-bg:rgba(244,63,94,.13);
+
+  --r-xl:22px; --r-lg:16px; --r-md:12px; --r-sm:10px; --r-pill:999px;
+  --sombra:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.35);
+  --t:.18s cubic-bezier(.2,.8,.3,1);
+}
+*{box-sizing:border-box}
+html{font-size:15px;background:var(--bg)} body.grande{font-size:17.5px}
+body{margin:0;min-height:100vh;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--texto);
+  background:
+    radial-gradient(900px 500px at 15% -10%,rgba(59,130,246,.16),transparent 60%),
+    radial-gradient(700px 420px at 100% 0%,rgba(6,182,212,.10),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--primario-2);outline-offset:2px}
+.i{width:1.15em;height:1.15em;flex:none;display:inline-block;vertical-align:-.2em}
+.envoltura{max-width:1160px;margin:0 auto;padding:1.25rem 1.25rem 3rem}
+
+/* ---------- Barra superior ---------- */
+.barra{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.marca{display:flex;align-items:center;gap:.75rem;min-width:0}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 24px rgba(59,130,246,.35);flex:none}
+.logo svg{width:24px;height:24px}
+.marca h1{margin:0;font-size:1.2rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.marca>div{min-width:0}
+.marca p{margin:.1rem 0 0;font-size:.82rem;color:var(--texto-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acciones{margin-left:auto;display:flex;gap:.4rem}
+.ib{display:inline-flex;align-items:center;gap:.45rem;height:40px;padding:0 .85rem;border-radius:var(--r-md);border:1px solid var(--linea);
+  background:var(--sup);color:var(--texto-2);font-size:.88rem;font-weight:600;transition:var(--t);white-space:nowrap}
+.ib:hover{background:var(--sup-2);color:var(--texto);border-color:var(--linea-2)}
+.ib.on{color:var(--primario-2);border-color:rgba(6,182,212,.4);background:rgba(6,182,212,.08)}
+.ib .i{width:18px;height:18px}
+
+/* ---------- Tarjeta principal ---------- */
+.hero{display:grid;grid-template-columns:300px 1fr;gap:1.75rem;align-items:center;background:linear-gradient(180deg,var(--sup),var(--bg-2));
+  border:1px solid var(--linea);border-radius:var(--r-xl);padding:1.75rem;box-shadow:var(--sombra)}
+.radar{--estado:var(--primario);position:relative;width:240px;height:240px;margin:0 auto;border-radius:50%;
+  background:radial-gradient(circle,rgba(59,130,246,.10) 0,transparent 70%)}
+.radar.ok{--estado:var(--ok)} .radar.alerta{--estado:var(--alerta)} .radar.peligro{--estado:var(--peligro)}
+.radar .anillo{position:absolute;border-radius:50%;border:1px solid var(--linea-2)}
+.radar .a1{inset:0;border:2px solid color-mix(in srgb,var(--estado) 55%,transparent);box-shadow:0 0 40px color-mix(in srgb,var(--estado) 25%,transparent)}
+.radar .a2{inset:30px} .radar .a3{inset:62px;background:var(--sup);border-color:var(--linea)}
+.radar .barrido{position:absolute;inset:2px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 280deg,color-mix(in srgb,var(--estado) 45%,transparent) 360deg);
+  -webkit-mask:radial-gradient(circle,transparent 58px,#000 59px);mask:radial-gradient(circle,transparent 58px,#000 59px);opacity:0;transition:opacity .3s}
+.radar.buscando .barrido{opacity:1;animation:gira 1.6s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.radar .centro{position:absolute;inset:62px;display:grid;place-content:center;text-align:center}
+.radar .num{font-size:2.6rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.radar .lbl{font-size:.78rem;color:var(--texto-3);font-weight:600;margin-top:.25rem}
+.radar .pt{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--c,var(--ok));box-shadow:0 0 0 3px var(--bg-2),0 0 12px var(--c,var(--ok));animation:aparece .4s both}
+@keyframes aparece{from{transform:scale(0)}}
+.radar .pt.p{animation:aparece .4s both,pulso 1.4s ease-in-out infinite}
+@keyframes pulso{50%{box-shadow:0 0 0 3px var(--bg-2),0 0 0 9px color-mix(in srgb,var(--c) 30%,transparent)}}
+
+.estado-tit{display:flex;align-items:center;gap:.6rem;font-size:1.55rem;font-weight:800;letter-spacing:-.02em;margin:0}
+.estado-tit .i{width:28px;height:28px}
+.estado-tit.ok .i{color:var(--ok)} .estado-tit.alerta .i{color:var(--alerta)} .estado-tit.peligro .i{color:var(--peligro)} .estado-tit.neutro .i{color:var(--primario)}
+.mensaje{color:var(--texto-2);margin:.45rem 0 1.25rem;font-size:1rem;line-height:1.5;min-height:1.5em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.stat{background:var(--sup-2);border:1px solid var(--linea);border-radius:var(--r-lg);padding:.85rem .95rem;text-align:left;transition:var(--t)}
+.stat:hover{border-color:var(--linea-2);transform:translateY(-1px)}
+.stat .cab{display:flex;align-items:center;gap:.45rem;color:var(--texto-3);font-size:.8rem;font-weight:600}
+.stat .ico-s{width:26px;height:26px;border-radius:8px;display:grid;place-items:center}
+.stat .ico-s .i{width:15px;height:15px}
+.stat b{display:block;font-size:1.7rem;font-weight:800;margin-top:.35rem;letter-spacing:-.02em}
+.stat.ok .ico-s{background:var(--ok-bg);color:var(--ok)}
+.stat.alerta .ico-s{background:var(--alerta-bg);color:var(--alerta)}
+.stat.peligro .ico-s{background:var(--peligro-bg);color:var(--peligro)}
+.boton-escanear{margin-top:1.25rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.red-info{font-size:.82rem;color:var(--texto-3);display:flex;flex-wrap:wrap;gap:.35rem 1rem}
+.red-info span{display:inline-flex;align-items:center;gap:.35rem}
+.red-info .i{width:14px;height:14px}
+.red-info code{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;color:var(--texto-2)}
+
+.alarma{display:none;align-items:center;gap:.7rem;margin-top:1rem;padding:.9rem 1.1rem;border-radius:var(--r-lg);
+  background:var(--peligro-bg);border:1px solid rgba(244,63,94,.35);color:#FFC2CE;font-weight:600}
+.alarma .i{color:var(--peligro);width:22px;height:22px}
+
+/* ---------- Botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:44px;padding:0 1.1rem;border-radius:var(--r-md);border:1px solid transparent;
+  font-weight:700;font-size:.93rem;transition:var(--t);white-space:nowrap}
+.btn .i{width:18px;height:18px}
+.btn:active{transform:scale(.97)}
+.btn.primario{background:var(--grad);color:#fff;box-shadow:0 8px 22px rgba(59,130,246,.35)}
+.btn.primario:hover{filter:brightness(1.08);box-shadow:0 10px 28px rgba(59,130,246,.45)}
+.btn.grande{height:52px;padding:0 1.5rem;font-size:1rem;border-radius:14px}
+.btn.fantasma{background:var(--sup-2);border-color:var(--linea);color:var(--texto)}
+.btn.fantasma:hover{background:var(--sup-3);border-color:var(--linea-2)}
+.btn.ok{background:var(--ok-bg);color:#6EE7A0;border-color:rgba(34,197,94,.25)}
+.btn.ok:hover{background:rgba(34,197,94,.2)}
+.btn.peligro{background:var(--peligro-bg);color:#FDA4B4;border-color:rgba(244,63,94,.28)}
+.btn.peligro:hover{background:rgba(244,63,94,.22)}
+.btn.peligro-lleno{background:var(--peligro);color:#fff}
+.btn.peligro-lleno:hover{filter:brightness(1.08)}
+.btn.ok-lleno{background:var(--ok);color:#052E16}
+.btn.ok-lleno:hover{filter:brightness(1.08)}
+.btn.ancho{width:100%}
+.btn[disabled]{opacity:.6;pointer-events:none}
+
+/* ---------- Lista de dispositivos ---------- */
+.seccion{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:2rem 0 1rem}
+.seccion h2{margin:0;font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+.segmentos{margin-left:auto;display:flex;background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-md);padding:4px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.segmentos::-webkit-scrollbar{display:none}
+.segmentos button{border:none;background:transparent;color:var(--texto-2);font-weight:600;font-size:.86rem;padding:.45rem .8rem;border-radius:9px;display:flex;align-items:center;gap:.4rem;white-space:nowrap;transition:var(--t)}
+.segmentos button:hover{color:var(--texto)}
+.segmentos button.activo{background:var(--sup-3);color:var(--texto);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.segmentos .n{font-size:.75rem;padding:.05rem .45rem;border-radius:var(--r-pill);background:rgba(148,163,184,.14);color:var(--texto-2)}
+.segmentos [data-f="nuevo"] .n{background:var(--alerta-bg);color:var(--alerta)}
+.segmentos [data-f="bloqueado"] .n{background:var(--peligro-bg);color:var(--peligro)}
+
+.grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.9rem}
+.disp{background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-xl);padding:1.1rem;display:flex;flex-direction:column;gap:.9rem;
+  transition:var(--t);animation:entra .35s cubic-bezier(.2,.9,.3,1) both}
+.disp:hover{border-color:var(--linea-2);transform:translateY(-2px)}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}}
+.disp.e-nuevo{border-color:rgba(245,158,11,.35);background:linear-gradient(180deg,rgba(245,158,11,.06),var(--sup) 50%)}
+.disp.e-bloqueado{border-color:rgba(244,63,94,.35);background:linear-gradient(180deg,rgba(244,63,94,.07),var(--sup) 50%)}
+.disp.e-bloqueado.en-linea{animation:entra .35s both,latido 1.4s ease-in-out infinite}
+@keyframes latido{50%{box-shadow:0 0 0 4px rgba(244,63,94,.25)}}
+.disp.fuera{opacity:.55}
+.disp-top{display:flex;align-items:center;gap:.85rem;min-width:0}
+.mosaico{--h:#3B82F6;position:relative;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;
+  color:var(--h);background:color-mix(in srgb,var(--h) 16%,transparent);border:1px solid color-mix(in srgb,var(--h) 30%,transparent)}
+.mosaico .i{width:26px;height:26px}
+.mosaico::after{content:"";position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:var(--texto-3);border:3px solid var(--sup)}
+.en-linea .mosaico::after{background:var(--ok)}
+.disp-txt{min-width:0;flex:1}
+.disp-nom{font-weight:700;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.disp-sub{color:var(--texto-3);font-size:.84rem;margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:700;padding:.3rem .6rem;border-radius:var(--r-pill);flex:none}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.conocido{background:var(--ok-bg);color:var(--ok)}
+.chip.nuevo{background:var(--alerta-bg);color:var(--alerta)}
+.chip.bloqueado{background:var(--peligro-bg);color:var(--peligro)}
+.disp-meta{display:grid;grid-template-columns:auto 1fr;gap:.25rem .8rem;font-size:.8rem;background:var(--bg-2);border:1px solid var(--linea);border-radius:var(--r-md);padding:.6rem .75rem}
+.disp-meta span{color:var(--texto-3)}
+.disp-meta code{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;color:var(--texto-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.disp-pista{display:flex;gap:.45rem;font-size:.84rem;color:var(--texto-2);line-height:1.4}
+.disp-pista .i{width:16px;height:16px;color:var(--primario-2);margin-top:.1rem}
+.disp-acc{display:flex;gap:.5rem;margin-top:auto}
+.disp-acc .btn{flex:1;height:40px;font-size:.88rem}
+.vacio{grid-column:1/-1;text-align:center;padding:3rem 1rem;border:1px dashed var(--linea-2);border-radius:var(--r-xl);color:var(--texto-2)}
+.vacio .mosaico{margin:0 auto 1rem;width:60px;height:60px}
+.vacio .mosaico::after{display:none}
+.vacio b{display:block;color:var(--texto);font-size:1.05rem;margin-bottom:.25rem}
+
+/* Colores de cada tipo de aparato */
+.h-phone{--h:#3B82F6} .h-tablet{--h:#6366F1} .h-laptop{--h:#8B5CF6} .h-desktop{--h:#A855F7} .h-tv{--h:#EC4899}
+.h-gamepad{--h:#22C55E} .h-printer{--h:#64748B} .h-speaker{--h:#F97316} .h-watch{--h:#14B8A6} .h-camera{--h:#EF4444}
+.h-home{--h:#0EA5E9} .h-bulb{--h:#EAB308} .h-plug{--h:#84CC16} .h-headphones{--h:#D946EF} .h-router{--h:#06B6D4}
+.h-unknown{--h:#F59E0B} .h-blocked{--h:#F43F5E}
+
+/* ---------- Ventanas ---------- */
+.fondo{position:fixed;inset:0;background:rgba(3,6,14,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:1rem}
+.fondo.abierto{display:flex}
+.hoja{background:var(--sup);border:1px solid var(--linea-2);border-radius:24px;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:1.5rem;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:sube .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes sube{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.hoja-cab{display:flex;align-items:flex-start;gap:.9rem;margin-bottom:1rem}
+.hoja-cab .mosaico{width:46px;height:46px;border-radius:13px}
+.hoja-cab .mosaico::after{display:none}
+.hoja-cab h3{margin:0;font-size:1.2rem;font-weight:800;letter-spacing:-.01em}
+.hoja-cab p{margin:.25rem 0 0;color:var(--texto-2);font-size:.9rem;line-height:1.45}
+.cerrar{margin-left:auto;width:36px;height:36px;border-radius:10px;border:1px solid var(--linea);background:var(--sup-2);color:var(--texto-2);display:grid;place-items:center;flex:none}
+.cerrar:hover{color:var(--texto)}
+.campo{margin-top:1rem}
+.campo label{display:block;font-size:.82rem;font-weight:600;color:var(--texto-2);margin-bottom:.4rem}
+.campo input{width:100%;height:46px;padding:0 .9rem;border-radius:var(--r-md);border:1px solid var(--linea-2);background:var(--bg-2);color:var(--texto);font:inherit;font-size:.95rem;outline:none;transition:var(--t)}
+.campo input::placeholder{color:var(--texto-3)}
+.campo input:focus{border-color:var(--primario);box-shadow:0 0 0 4px rgba(59,130,246,.18)}
+.iconos{display:grid;grid-template-columns:repeat(8,1fr);gap:.45rem}
+.iconos button{aspect-ratio:1;border-radius:12px;border:1px solid var(--linea);background:var(--bg-2);display:grid;place-items:center;color:var(--h);transition:var(--t)}
+.iconos button .i{width:22px;height:22px}
+.iconos button:hover{background:var(--sup-2)}
+.iconos button.sel{background:color-mix(in srgb,var(--h) 18%,transparent);border-color:var(--h);box-shadow:0 0 0 3px color-mix(in srgb,var(--h) 20%,transparent)}
+.pie-hoja{display:flex;gap:.6rem;margin-top:1.4rem}
+.pie-hoja .btn{flex:1}
+.codigo{display:flex;align-items:center;gap:.6rem;background:var(--bg-2);border:1px solid var(--linea-2);border-radius:var(--r-md);padding:.55rem .55rem .55rem .9rem}
+.codigo code{flex:1;font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:1.05rem;font-weight:600;color:var(--texto);letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
+.codigo .btn{height:36px;padding:0 .75rem;font-size:.85rem}
+.nota{font-size:.84rem;color:var(--texto-2);margin:.6rem 0 0;line-height:1.45}
+.sub-tit{font-size:.82rem;font-weight:700;color:var(--texto-3);text-transform:uppercase;letter-spacing:.06em;margin:1.3rem 0 .6rem}
+.pestanas{display:flex;gap:.35rem;flex-wrap:wrap}
+.pestanas button{border:1px solid var(--linea);background:var(--bg-2);color:var(--texto-2);font-weight:600;font-size:.82rem;padding:.4rem .75rem;border-radius:var(--r-pill);transition:var(--t)}
+.pestanas button:hover{color:var(--texto);border-color:var(--linea-2)}
+.pestanas button.sel{background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.5);color:#93C5FD}
+.pasos{list-style:none;padding:0;margin:.9rem 0 0;counter-reset:p}
+.pasos li{counter-increment:p;position:relative;padding:.15rem 0 .9rem 2.6rem;color:var(--texto-2);font-size:.92rem;line-height:1.5}
+.pasos li b{color:var(--texto);font-weight:600}
+.pasos li::before{content:counter(p);position:absolute;left:0;top:0;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--sup-3);border:1px solid var(--linea-2);color:var(--texto);display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.pasos li:not(:last-child)::after{content:"";position:absolute;left:.85rem;top:1.9rem;bottom:.1rem;width:1px;background:var(--linea-2)}
+.aviso{display:flex;gap:.7rem;background:var(--alerta-bg);border:1px solid rgba(245,158,11,.28);border-radius:var(--r-md);padding:.8rem .9rem;font-size:.86rem;color:#FCD9A0;line-height:1.5;margin-top:.6rem}
+.aviso .i{color:var(--alerta);width:18px;height:18px;margin-top:.12rem}
+.aviso b{color:#FFE8C2}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:.55rem 1rem;font-size:.9rem;background:var(--bg-2);border:1px solid var(--linea);border-radius:var(--r-md);padding:.9rem 1rem}
+.datos span{color:var(--texto-3)} .datos b{font-weight:600;overflow-wrap:anywhere}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:60;
+  display:flex;align-items:center;gap:.6rem;background:var(--sup-3);border:1px solid var(--linea-2);color:var(--texto);font-weight:600;font-size:.9rem;
+  padding:.75rem 1.1rem;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5);transition:.3s cubic-bezier(.2,.9,.3,1);max-width:92vw}
+.toast .i{color:var(--primario-2)}
+.toast.ver{transform:translate(-50%,0);opacity:1}
+.confeti{position:fixed;top:-12px;width:8px;height:14px;border-radius:2px;z-index:70;pointer-events:none;animation:cae linear forwards}
+@keyframes cae{to{transform:translateY(105vh) rotate(600deg)}}
+footer{margin-top:2.5rem;text-align:center;color:var(--texto-3);font-size:.8rem;display:flex;justify-content:center;align-items:center;gap:.4rem}
+footer .i{width:14px;height:14px}
+
+/* ---------- Pantallas pequeñas ---------- */
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;text-align:center;padding:1.4rem}
+  .estado-tit{justify-content:center}
+  .boton-escanear,.red-info{justify-content:center}
+}
+@media(max-width:640px){
+  html{font-size:14.5px}
+  .envoltura{padding:1rem 1rem 2.5rem}
+  .acciones .ib span{display:none}
+  .marca p{display:none}
+  .acciones .ib{width:40px;padding:0;justify-content:center}
+  .radar{width:210px;height:210px}
+  .radar .a2{inset:26px} .radar .a3,.radar .centro{inset:54px}
+  .radar .barrido{-webkit-mask:radial-gradient(circle,transparent 50px,#000 51px);mask:radial-gradient(circle,transparent 50px,#000 51px)}
+  .stats{gap:.5rem} .stat{padding:.7rem;text-align:center} .stat .cab{justify-content:center;flex-direction:column;gap:.3rem}
+  .boton-escanear .btn{width:100%}
+  .segmentos{margin-left:0;width:100%}
+  .grilla{grid-template-columns:1fr}
+  .fondo{align-items:flex-end;padding:0}
+  .hoja{border-radius:24px 24px 0 0;max-height:92vh;padding:1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));animation:subeHoja .3s cubic-bezier(.2,.9,.3,1)}
+  @keyframes subeHoja{from{transform:translateY(100%)}}
+  .iconos{grid-template-columns:repeat(6,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="envoltura">
+
+  <header class="barra">
+    <div class="marca">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 19.5 5.6v6.1c0 4.7-3.2 8-7.5 9.6-4.3-1.6-7.5-4.9-7.5-9.6V5.6z"/><path d="M8.6 11.2a4.8 4.8 0 0 1 6.8 0"/><path d="M10.3 13.4a2.4 2.4 0 0 1 3.4 0"/><path d="M12 15.8h.01"/></svg></div>
+      <div><h1>Guardián WiFi</h1><p id="subtitulo">¿Quién está usando mi internet?</p></div>
+    </div>
+    <nav class="acciones">
+      <button class="ib" id="bReiniciar" title="Reiniciar el módem"><i data-i="power"></i><span>Reiniciar módem</span></button>
+      <button class="ib" id="bAuto" title="Revisar la red cada minuto"><i data-i="eye"></i><span>Vigilar</span></button>
+      <button class="ib on" id="bSonido" title="Sonido de alertas"><i data-i="bell"></i><span>Sonido</span></button>
+      <button class="ib" id="bLetra" title="Letra más grande"><i data-i="type"></i><span>Letra</span></button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="radar" id="radar">
+      <div class="anillo a1"></div><div class="anillo a2"></div><div class="barrido"></div><div class="anillo a3"></div>
+      <div class="centro"><div class="num" id="cTodos">0</div><div class="lbl">conectados</div></div>
+      <div id="puntos"></div>
+    </div>
+    <div>
+      <h2 class="estado-tit neutro" id="estadoTit"><i data-i="shield"></i><span>Revisemos tu red</span></h2>
+      <p class="mensaje" id="mensaje">Escanea para ver todos los aparatos conectados a tu WiFi.</p>
+      <div class="stats">
+        <button class="stat ok" data-f="conocido"><div class="cab"><span class="ico-s"><i data-i="check"></i></span>Conocidos</div><b id="cConocido">0</b></button>
+        <button class="stat alerta" data-f="nuevo"><div class="cab"><span class="ico-s"><i data-i="alert"></i></span>Desconocidos</div><b id="cNuevo">0</b></button>
+        <button class="stat peligro" data-f="bloqueado"><div class="cab"><span class="ico-s"><i data-i="ban"></i></span>Bloqueados</div><b id="cBloqueado">0</b></button>
+      </div>
+      <div class="boton-escanear">
+        <button class="btn primario grande" id="bRadar"><i data-i="radar"></i><span id="tRadar">Escanear red</span></button>
+        <div class="red-info" id="redInfo"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="alarma" id="alarma"><i data-i="siren"></i><span>Un aparato que bloqueaste volvió a conectarse. Cambia la contraseña de tu WiFi.</span></div>
+
+  <div class="seccion">
+    <h2>Dispositivos</h2>
+    <div class="segmentos" id="segmentos">
+      <button class="activo" data-f="todos">En línea <span class="n" id="sTodos">0</span></button>
+      <button data-f="conocido">Conocidos <span class="n" id="sConocido">0</span></button>
+      <button data-f="nuevo">Desconocidos <span class="n" id="sNuevo">0</span></button>
+      <button data-f="bloqueado">Bloqueados <span class="n" id="sBloqueado">0</span></button>
+    </div>
+  </div>
+  <section class="grilla" id="grilla"></section>
+
+  <footer><i data-i="lock"></i>Solo funciona en tu propia red · Tus datos se quedan en tu celular</footer>
+</div>
+
+<!-- Es mío -->
+<div class="fondo" id="mMio"><div class="hoja" role="dialog" aria-modal="true">
+  <div class="hoja-cab"><div class="mosaico h-gamepad"><i data-i="check"></i></div>
+    <div><h3>Es de casa</h3><p>Ponle un nombre para reconocerlo la próxima vez.</p></div>
+    <button class="cerrar" data-cerrar aria-label="Cerrar"><i data-i="x"></i></button></div>
+  <div class="campo"><label for="iNombre">¿Qué es?</label><input id="iNombre" maxlength="40" placeholder="Ej: Celular de Sofía"></div>
+  <div class="campo"><label for="iDueno">¿De quién es?</label><input id="iDueno" maxlength="30" placeholder="Ej: Papá, Abuela, Juan"></div>
+  <div class="campo"><label>Ícono</label><div class="iconos" id="iIconos"></div></div>
+  <div class="pie-hoja"><button class="btn fantasma" data-cerrar>Cancelar</button><button class="btn primario" id="bGuardarMio"><i data-i="check"></i>Guardar</button></div>
+</div></div>
+
+<!-- Bloquear -->
+<div class="fondo" id="mFuera"><div class="hoja" role="dialog" aria-modal="true">
+  <div class="hoja-cab"><div class="mosaico h-blocked"><i data-i="ban"></i></div>
+    <div><h3>Sacar de mi WiFi</h3><p>Se bloquea desde tu router. Copia este código y pégalo en su lista de bloqueados.</p></div>
+    <button class="cerrar" data-cerrar aria-label="Cerrar"><i data-i="x"></i></button></div>
+  <div class="codigo"><code id="fMac"></code><button class="btn fantasma" id="bCopiar"><i data-i="copy"></i>Copiar</button></div>
+  <p class="nota" id="fNota" style="display:none">Android no deja ver el código MAC. En la lista de “Clientes” o “Dispositivos” de tu router, busca el aparato que tenga esta <b>IP</b> y bloquéalo desde ahí.</p>
+  <button class="btn primario ancho" id="bRouter" style="margin-top:.8rem"><i data-i="external"></i>Abrir mi router</button>
+  <div class="sub-tit">¿Qué router tienes?</div>
+  <div class="pestanas" id="pestanas"></div>
+  <ol class="pasos" id="pasos"></ol>
+  <div class="aviso"><i data-i="key"></i><div><b>Lo más seguro:</b> cambia también la contraseña del WiFi (WPA2 o WPA3) y apaga el WPS. Así no puede volver ni con otro aparato.</div></div>
+  <div class="pie-hoja"><button class="btn fantasma" data-cerrar>Ahora no</button><button class="btn peligro-lleno" id="bConfirmarBloqueo"><i data-i="ban"></i>Ya lo bloqueé</button></div>
+</div></div>
+
+<!-- Detalle -->
+<div class="fondo" id="mMas"><div class="hoja" role="dialog" aria-modal="true">
+  <div class="hoja-cab"><div class="mosaico" id="dMosaico"></div>
+    <div><h3 id="dTitulo"></h3><p id="dSub"></p></div>
+    <button class="cerrar" data-cerrar aria-label="Cerrar"><i data-i="x"></i></button></div>
+  <div class="datos" id="dCuerpo"></div>
+  <button class="btn fantasma ancho" id="bEditar" style="margin-top:.8rem"><i data-i="pencil"></i>Cambiar nombre o ícono</button>
+  <div class="pie-hoja"><button class="btn peligro" id="bOlvidar"><i data-i="trash"></i>Olvidar</button><button class="btn fantasma" id="bDesconocido"><i data-i="alert"></i>No es mío</button></div>
+</div></div>
+
+<!-- Reiniciar -->
+<div class="fondo" id="mReiniciar"><div class="hoja" role="dialog" aria-modal="true">
+  <div class="hoja-cab"><div class="mosaico h-router"><i data-i="power"></i></div>
+    <div><h3>Reiniciar el módem</h3><p>El internet se corta de 1 a 3 minutos y vuelve solo.</p></div>
+    <button class="cerrar" data-cerrar aria-label="Cerrar"><i data-i="x"></i></button></div>
+  <button class="btn primario ancho" id="bRouter2"><i data-i="external"></i>Abrir mi router</button>
+  <div class="sub-tit">¿Qué módem tienes?</div>
+  <div class="pestanas" id="pestanas2"></div>
+  <ol class="pasos" id="pasos2"></ol>
+  <div class="aviso"><i data-i="plug"></i><div><b>Forma fácil:</b> desconéctalo de la corriente, espera 30 segundos y vuelve a conectarlo.<br>Reiniciar <b>no saca a un intruso</b> que sabe tu clave: para eso usa “Bloquear” y cambia la contraseña.</div></div>
+  <div class="pie-hoja"><button class="btn fantasma" data-cerrar>Cerrar</button><button class="btn primario" id="bYaReinicie"><i data-i="check"></i>Ya lo reinicié</button></div>
+</div></div>
+
+<div class="toast" id="toast"><i data-i="info"></i><span></span></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const ANDROID = !!window.Android;
+
+/* ---------- Íconos (trazos estilo Lucide) ---------- */
+const P = {
+  phone:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  tablet:'<rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  laptop:'<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/>',
+  desktop:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  tv:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="m17 2-5 5-5-5"/>',
+  gamepad:'<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>',
+  printer:'<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/>',
+  speaker:'<rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="3.5"/><path d="M12 6h.01"/>',
+  watch:'<circle cx="12" cy="12" r="6"/><path d="M12 10v2l1.2 1.2M9 6.5 9.6 2h4.8l.6 4.5M9 17.5l.6 4.5h4.8l.6-4.5"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>',
+  home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V13h6v9"/>',
+  bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5A6 6 0 1 0 7.5 11.5c.8.8 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>',
+  plug:'<path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z"/>',
+  headphones:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+  router:'<rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 17.5h.01M10 17.5h.01M15 10v4M17.8 7.2a4 4 0 0 0-5.6 0M20.6 4.4a8 8 0 0 0-11.2 0"/>',
+  unknown:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  blocked:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  radar:'<path d="M19.1 4.9A10 10 0 1 0 22 12"/><path d="M16.2 7.8A6 6 0 1 0 18 12"/><circle cx="12" cy="12" r="2"/><path d="m13.4 10.6 6-6"/>',
+  power:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
+  belloff:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0M2 2l20 20"/>',
+  type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/>',
+  shield:'<path d="M12 2.8 19.5 5.6v6.1c0 4.7-3.2 8-7.5 9.6-4.3-1.6-7.5-4.9-7.5-9.6V5.6z"/>',
+  shieldok:'<path d="M12 2.8 19.5 5.6v6.1c0 4.7-3.2 8-7.5 9.6-4.3-1.6-7.5-4.9-7.5-9.6V5.6z"/><path d="m9 12 2 2 4-4"/>',
+  siren:'<path d="M7 18v-6a5 5 0 1 1 10 0v6M5 21h14v-3H5zM21 12h1M18.5 4.5 18 5M2 12h1M12 2v1M4.9 4.9l.7.7"/>',
+  copy:'<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
+  external:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  pencil:'<path d="M21.2 6.8a2.8 2.8 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6L7 20.7a2 2 0 0 0 .8-.5z"/>',
+  trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  wifi:'<path d="M5 12.6a11 11 0 0 1 14 0M1.4 9a16 16 0 0 1 21.2 0M8.5 16.1a6 6 0 0 1 7 0M12 20h.01"/>',
+  smartphone:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  sparkles:'<path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/>'
+};
+const ic = (k) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[k]||P.unknown}</svg>`;
+function hidratar(raiz){ (raiz||document).querySelectorAll("i[data-i]").forEach(e=>{ e.outerHTML = ic(e.dataset.i); }); }
+
+/* Íconos de aparatos (acepta los emojis guardados por versiones anteriores) */
+const ICONOS = ["phone","tablet","laptop","desktop","tv","gamepad","printer","speaker","watch","camera","home","bulb","plug","headphones","router","unknown"];
+const DE_EMOJI = {"📱":"phone","💻":"laptop","🖥️":"desktop","📺":"tv","🎮":"gamepad","🖨️":"printer","🔊":"speaker","⌚":"watch","📷":"camera","🏠":"home","💡":"bulb","🔌":"plug","🧸":"tablet","🎧":"headphones","📡":"router","❓":"unknown","🚫":"blocked"};
+const clave = v => DE_EMOJI[v] || (P[v] ? v : "unknown");
+const mosaico = (v, extra="") => `<div class="mosaico h-${clave(v)} ${extra}">${ic(clave(v))}</div>`;
+
+let datos = {dispositivos: [], red: {}};
+let filtro = "todos", actual = null, iconoSel = "phone", marcaSel = 0;
+let sonido = true, autoTimer = null, buscando = false;
+
+const MARCAS = [
+  {n:"Claro · Huawei",
+   p:["Abre tu router e inicia sesión con el usuario y la clave de la etiqueta del aparato.","Busca <b>Avanzado → WLAN → Filtro MAC</b> (o <b>Seguridad</b>).","Activa el filtro en modo <b>Lista negra</b>.","Pega el código y toca <b>Aplicar</b>."],
+   r:["Abre tu router e inicia sesión con los datos de la etiqueta.","Ve a <b>Mantenimiento</b> o <b>Sistema → Gestión del dispositivo</b>.","Toca <b>Reiniciar</b> y confirma."]},
+  {n:"Tigo · Movistar · ZTE",
+   p:["Abre tu router e inicia sesión con los datos de la etiqueta.","Ve a <b>Red → WLAN → Filtro MAC</b> (o <b>Control de acceso</b>).","Elige <b>Bloquear</b> o <b>Lista negra</b>.","Agrega el código y toca <b>Aplicar</b>."],
+   r:["Abre tu router e inicia sesión.","Ve a <b>Administración → Gestión del sistema</b> (o <b>Mantenimiento</b>).","Toca <b>Reiniciar</b> y confirma."]},
+  {n:"TP-Link",
+   p:["Abre tu router o la app <b>Tether</b> / <b>Deco</b>.","Entra a la lista de <b>Clientes</b>.","Toca el aparato con ese código y elige <b>Bloquear</b>.","O usa <b>Seguridad → Control de acceso → Lista negra</b>."],
+   r:["Abre tu router o la app <b>Tether</b> / <b>Deco</b>.","Ve a <b>Herramientas del sistema → Reiniciar</b>.","Confirma con <b>Reiniciar</b>."]},
+  {n:"ETB · Technicolor · Arris",
+   p:["Abre tu router e inicia sesión.","Busca <b>Inalámbrico → Filtrado MAC</b> o <b>Control de acceso</b>.","Agrega el código como <b>Denegado</b>.","Guarda los cambios."],
+   r:["Abre tu router e inicia sesión.","Busca <b>Gateway → Reinicio</b> o <b>Sistema → Reiniciar</b>.","Confirma el reinicio."]},
+  {n:"Otro",
+   p:["Muchas compañías tienen una app (Mi Claro, Mi Tigo, Mi Movistar) que muestra y bloquea los aparatos conectados.","Si no, abre tu router y busca <b>Dispositivos</b>, <b>Clientes</b>, <b>Filtro MAC</b> o <b>Control de acceso</b>.","Agrega el código a los bloqueados y guarda.","La clave del router suele estar en la etiqueta de abajo."],
+   r:["En la app de tu operador busca <b>Reiniciar módem</b> o <b>Diagnóstico</b>.","O abre tu router y busca <b>Mantenimiento</b>, <b>Sistema</b> o <b>Administración</b>.","Toca <b>Reiniciar</b> / <b>Reboot</b> y confirma."]}
+];
+
+/* ---------- Utilidades ---------- */
+function esc(t){return String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(t, icono="info"){
+  const e=$("#toast"); e.innerHTML = ic(icono) + "<span></span>"; e.querySelector("span").textContent = t;
+  e.classList.add("ver"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("ver"),3200);
+}
+function beep(tipo){
+  if(!sonido) return;
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const notas = tipo==="alarma" ? [880,660,880,660] : tipo==="ok" ? [660,880] : [740,988];
+    notas.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.14;
+      o.type=tipo==="alarma"?"square":"sine"; o.frequency.value=f;
+      g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+.13);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+.14);});
+  }catch(e){}
+}
+function confeti(){
+  const col=["#3B82F6","#06B6D4","#22C55E","#A855F7","#F59E0B","#EC4899"];
+  for(let i=0;i<40;i++){const s=document.createElement("span");s.className="confeti";
+    s.style.left=Math.random()*100+"vw"; s.style.background=col[i%col.length];
+    s.style.animationDuration=(1.8+Math.random()*1.8)+"s"; s.style.animationDelay=Math.random()*.5+"s";
+    document.body.appendChild(s); setTimeout(()=>s.remove(),4500);}
+}
+async function api(ruta, cuerpo){
+  if(cuerpo && ANDROID) return JSON.parse(window.Android.post(ruta, JSON.stringify(cuerpo)));
+  const r = await fetch(ruta, cuerpo ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(cuerpo)} : {});
+  return r.json();
+}
+const plural = (n, s, p) => n===1 ? s : p;
+
+/* ---------- Escaneo ---------- */
+function ponerEstado(tipo, titulo, texto){
+  const t=$("#estadoTit"); t.className="estado-tit "+tipo;
+  const icono = {ok:"shieldok", alerta:"alert", peligro:"siren", neutro:"shield"}[tipo];
+  t.innerHTML = ic(icono) + `<span>${esc(titulo)}</span>`;
+  $("#mensaje").textContent = texto;
+  $("#radar").classList.remove("ok","alerta","peligro");
+  if(tipo!=="neutro") $("#radar").classList.add(tipo);
+}
+
+async function escanear(silencioso){
+  if(buscando) return; buscando = true;
+  $("#radar").classList.add("buscando"); $("#bRadar").disabled = true; $("#tRadar").textContent = "Escaneando…";
+  ponerEstado("neutro","Escaneando tu red","Revisando cada dirección de tu WiFi. Tarda unos segundos.");
+  try{
+    const r = await api("/api/escanear");
+    if(r.error) throw new Error(r.error);
+    datos = r; pintar();
+    const desc = r.dispositivos.filter(d=>d.en_linea && d.estado==="nuevo").length;
+    $("#alarma").style.display = r.alarmas.length ? "flex" : "none";
+    if(r.alarmas.length){
+      beep("alarma"); ponerEstado("peligro","Volvió un intruso","Un aparato que bloqueaste está conectado otra vez. Cambia la contraseña de tu WiFi.");
+    }else if(r.nuevos.length){
+      beep("alerta"); ponerEstado("alerta", `${r.nuevos.length} ${plural(r.nuevos.length,"aparato nuevo","aparatos nuevos")}`, "Apareció algo que no habías visto antes. Dinos si lo reconoces.");
+    }else if(desc){
+      ponerEstado("alerta", `${desc} sin identificar`, `Hay ${desc} ${plural(desc,"aparato","aparatos")} que no has marcado como ${plural(desc,"tuyo","tuyos")}.`);
+    }else{
+      ponerEstado("ok","Tu red está segura","Solo están conectados tus aparatos.");
+      if(!silencioso){ confeti(); beep("ok"); }
+    }
+    pintarRed();
+  }catch(e){
+    ponerEstado("peligro","No pude escanear", e.message);
+  }
+  buscando = false;
+  $("#radar").classList.remove("buscando"); $("#bRadar").disabled = false; $("#tRadar").textContent = "Escanear de nuevo";
+}
+
+function pintarRed(){
+  const r = datos.red || {}; let h = "";
+  if(r.subred) h += `<span>${ic("wifi")}<code>${esc(r.subred)}</code></span>`;
+  if(r.router) h += `<span>${ic("router")}Router <code>${esc(r.router)}</code></span>`;
+  if(r.hora)   h += `<span>${ic("check")}${esc(r.hora.slice(11))}</span>`;
+  if(r.celular) h += `<span style="flex-basis:100%">${ic("smartphone")}En tu celular: <code>${esc(r.celular)}</code></span>`;
+  $("#redInfo").innerHTML = h;
+}
+
+/* ---------- Dibujar ---------- */
+function pintarPuntos(enLinea){
+  const cont = $("#puntos"), radio = $("#radar").offsetWidth/2; anchoRadar = radio*2;
+  const color = {conocido:"var(--ok)", nuevo:"var(--alerta)", bloqueado:"var(--peligro)"};
+  const R = radio - 15, n = enLinea.length;
+  cont.innerHTML = enLinea.map((d,i)=>{
+    const ang = (i/Math.max(n,1))*Math.PI*2 - Math.PI/2 + (n>1?0.3:0);
+    const rr = R - (i%2)*26;
+    const x = radio + Math.cos(ang)*rr, y = radio + Math.sin(ang)*rr;
+    return `<span class="pt ${d.estado!=="conocido"?"p":""}" style="left:${x}px;top:${y}px;--c:${color[d.estado]||"var(--primario)"};animation-delay:${i*40}ms" title="${esc(d.nombre||d.ip)}"></span>`;
+  }).join("");
+}
+
+function pintar(){
+  const L = datos.dispositivos, enLinea = L.filter(d=>d.en_linea);
+  const cuenta = e => L.filter(d=>d.estado===e && (e==="bloqueado"||d.en_linea)).length;
+  $("#cTodos").textContent = enLinea.length; $("#sTodos").textContent = enLinea.length;
+  [["conocido","Conocido"],["nuevo","Nuevo"],["bloqueado","Bloqueado"]].forEach(([e,N])=>{
+    const n = cuenta(e); $("#c"+N).textContent = n; $("#s"+N).textContent = n;
+  });
+  pintarPuntos(enLinea);
+
+  let lista = filtro==="todos" ? enLinea : L.filter(d=>d.estado===filtro && (filtro==="bloqueado"||d.en_linea));
+  const g = $("#grilla");
+  if(!lista.length){
+    const vac = {
+      todos:["radar","Aún no hay nada","Toca “Escanear red” para empezar."],
+      conocido:["home","Ningún aparato marcado","Cuando reconozcas un aparato, aparecerá aquí."],
+      nuevo:["shieldok","Ningún desconocido","Tu WiFi está tranquilo."],
+      bloqueado:["ban","No has bloqueado a nadie","Los aparatos que bloquees aparecerán aquí."]}[filtro];
+    g.innerHTML = `<div class="vacio"><div class="mosaico h-router">${ic(vac[0])}</div><b>${vac[1]}</b>${vac[2]}</div>`;
+    return;
+  }
+  const etiqueta = {conocido:"Conocido", nuevo:"Desconocido", bloqueado:"Bloqueado"};
+  g.innerHTML = lista.map((d,i)=>{
+    const nombre = d.nombre || (d.estado==="nuevo" ? "Sin identificar" : "Sin nombre");
+    const sub = [d.dueno, d.nombre_red && d.nombre_red!==d.nombre ? d.nombre_red : ""].filter(Boolean).join(" · ") || (d.en_linea ? "Conectado ahora" : "Visto: " + (d.ultima_vez||"—"));
+    const mac = d.sin_mac ? "No visible" : d.mac.toUpperCase();
+    const m = esc(d.mac);
+    let acc = "";
+    if(d.estado==="conocido") acc += `<button class="btn fantasma" onclick="abrirMas('${m}')">${ic("pencil")}Detalles</button>`;
+    else acc += `<button class="btn ok" onclick="abrirMio('${m}')">${ic("check")}Es mío</button>`;
+    if(!(d.es_router||d.es_yo)){
+      acc += d.estado==="bloqueado"
+        ? `<button class="btn fantasma" onclick="abrirFuera('${m}')">${ic("external")}Ver pasos</button>`
+        : `<button class="btn peligro" onclick="abrirFuera('${m}')">${ic("ban")}Bloquear</button>`;
+    }
+    return `<article class="disp e-${d.estado} ${d.en_linea?"en-linea":"fuera"}" style="animation-delay:${i*35}ms">
+      <div class="disp-top">${mosaico(d.estado==="bloqueado"?"blocked":d.icono)}
+        <div class="disp-txt"><div class="disp-nom">${esc(nombre)}</div><div class="disp-sub">${esc(sub)}</div></div>
+        <span class="chip ${d.estado}">${etiqueta[d.estado]||esc(d.estado)}</span></div>
+      ${d.pista?`<div class="disp-pista">${ic("sparkles")}<span>${esc(d.pista)}</span></div>`:""}
+      <div class="disp-meta"><span>IP</span><code>${esc(d.ip||"—")}</code><span>MAC</span><code>${esc(mac)}</code></div>
+      <div class="disp-acc">${acc}</div>
+    </article>`;
+  }).join("");
+}
+
+/* ---------- Ventanas ---------- */
+const buscar = mac => datos.dispositivos.find(d=>d.mac===mac);
+function abrir(id){ $(id).classList.add("abierto"); }
+function cerrar(){ document.querySelectorAll(".fondo").forEach(m=>m.classList.remove("abierto")); }
+
+function abrirMio(mac){
+  actual = buscar(mac); if(!actual) return; cerrar();
+  $("#iNombre").value = actual.nombre || ""; $("#iDueno").value = actual.dueno || "";
+  iconoSel = clave(actual.icono); if(iconoSel==="unknown"||iconoSel==="blocked") iconoSel = "phone";
+  $("#iIconos").innerHTML = ICONOS.map(k=>`<button type="button" class="h-${k} ${k===iconoSel?"sel":""}" data-ic="${k}" title="${k}">${ic(k)}</button>`).join("");
+  abrir("#mMio"); setTimeout(()=>$("#iNombre").focus(),120);
+}
+$("#iIconos").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  iconoSel = b.dataset.ic; $("#iIconos").querySelectorAll("button").forEach(x=>x.classList.toggle("sel", x===b));
+});
+$("#bGuardarMio").onclick = async ()=>{
+  const nombre = $("#iNombre").value.trim() || "Mi aparato", dueno = $("#iDueno").value.trim();
+  await api("/api/guardar",{mac:actual.mac,nombre,dueno,icono:iconoSel,estado:"conocido"});
+  Object.assign(actual,{nombre,dueno,icono:iconoSel,estado:"conocido"});
+  cerrar(); pintar(); beep("ok"); toast(`${nombre} ahora es de confianza`, "check");
+};
+
+function codigo(d){ return d.sin_mac ? "IP " + d.ip : d.mac.toUpperCase(); }
+function pintarPestanas(sel, contP, contL, campo){
+  $(contP).innerHTML = MARCAS.map((m,i)=>`<button class="${i===marcaSel?"sel":""}" data-i="${i}">${m.n}</button>`).join("");
+  $(contL).innerHTML = MARCAS[marcaSel][campo].map(p=>`<li>${p}</li>`).join("");
+}
+function abrirFuera(mac){
+  actual = buscar(mac); if(!actual) return; cerrar();
+  $("#fMac").textContent = codigo(actual);
+  $("#fNota").style.display = actual.sin_mac ? "block" : "none";
+  pintarPestanas(marcaSel,"#pestanas","#pasos","p");
+  $("#bConfirmarBloqueo").style.display = actual.estado==="bloqueado" ? "none" : "";
+  abrir("#mFuera");
+}
+$("#pestanas").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; marcaSel=+b.dataset.i; pintarPestanas(marcaSel,"#pestanas","#pasos","p"); });
+$("#bCopiar").onclick = async ()=>{
+  const t = actual.sin_mac ? actual.ip : actual.mac.toUpperCase();
+  if(ANDROID){ window.Android.copiar(t); toast("Código copiado", "copy"); return; }
+  try{ await navigator.clipboard.writeText(t); toast("Código copiado. Pégalo en tu router.", "copy"); }
+  catch(e){ toast("Selecciona el código y cópialo con Ctrl+C"); }
+};
+function abrirRouter(){
+  const u = "http://" + ((datos.red && datos.red.router) || "192.168.1.1");
+  if(ANDROID) window.Android.abrir(u); else window.open(u, "_blank");
+}
+$("#bRouter").onclick = abrirRouter; $("#bRouter2").onclick = abrirRouter;
+$("#bConfirmarBloqueo").onclick = async ()=>{
+  const nombre = actual.nombre || "Intruso";
+  await api("/api/guardar",{mac:actual.mac,estado:"bloqueado",nombre});
+  Object.assign(actual,{estado:"bloqueado",nombre});
+  cerrar(); pintar(); beep("ok"); toast("Bloqueado. Te avisaré si vuelve a conectarse.", "ban");
+};
+
+function abrirMas(mac){
+  actual = buscar(mac); if(!actual) return; cerrar();
+  const m = $("#dMosaico"); m.className = "mosaico h-" + clave(actual.icono); m.innerHTML = ic(clave(actual.icono));
+  $("#dTitulo").textContent = actual.nombre || "Dispositivo";
+  $("#dSub").textContent = actual.dueno ? "De " + actual.dueno : (actual.pista || "");
+  $("#dCuerpo").innerHTML = `<span>IP</span><b>${esc(actual.ip||"—")}</b>
+    <span>MAC</span><b>${actual.sin_mac?"No visible":esc(actual.mac.toUpperCase())}</b>
+    <span>Nombre en red</span><b>${esc(actual.nombre_red||"—")}</b>
+    <span>Primera vez</span><b>${esc(actual.primera_vez||"—")}</b>
+    <span>Última vez</span><b>${esc(actual.ultima_vez||"—")}</b>`;
+  const proteger = actual.es_router || actual.es_yo;
+  $("#bOlvidar").style.display = proteger ? "none" : ""; $("#bDesconocido").style.display = proteger ? "none" : "";
+  abrir("#mMas");
+}
+$("#bEditar").onclick = ()=> abrirMio(actual.mac);
+$("#bOlvidar").onclick = async ()=>{
+  await api("/api/olvidar",{mac:actual.mac});
+  datos.dispositivos = datos.dispositivos.filter(d=>d.mac!==actual.mac); cerrar(); pintar(); toast("Olvidado. Si vuelve, aparecerá como nuevo.", "trash");
+};
+$("#bDesconocido").onclick = async ()=>{
+  await api("/api/guardar",{mac:actual.mac,estado:"nuevo"}); actual.estado="nuevo"; cerrar(); pintar();
+};
+
+$("#bReiniciar").onclick = ()=>{ cerrar(); pintarPestanas(marcaSel,"#pestanas2","#pasos2","r"); abrir("#mReiniciar"); };
+$("#pestanas2").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; marcaSel=+b.dataset.i; pintarPestanas(marcaSel,"#pestanas2","#pasos2","r"); });
+$("#bYaReinicie").onclick = ()=>{
+  cerrar(); toast("Volveré a escanear en 2 minutos", "power");
+  ponerEstado("neutro","Reiniciando el módem","El internet volverá en un momento. Escanearé de nuevo cuando esté listo.");
+  setTimeout(()=>escanear(false), 120000);
+};
+
+/* ---------- Controles ---------- */
+document.querySelectorAll("[data-cerrar]").forEach(b=>b.onclick=cerrar);
+document.querySelectorAll(".fondo").forEach(m=>m.addEventListener("click",e=>{ if(e.target===m) cerrar(); }));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") cerrar(); });
+function filtrar(f){
+  filtro = f; document.querySelectorAll("#segmentos button").forEach(x=>x.classList.toggle("activo",x.dataset.f===f)); pintar();
+}
+document.querySelectorAll("#segmentos button").forEach(b=>b.onclick=()=>filtrar(b.dataset.f));
+document.querySelectorAll(".stat").forEach(b=>b.onclick=()=>{ filtrar(b.dataset.f); $("#segmentos").scrollIntoView({behavior:"smooth",block:"start"}); });
+$("#bRadar").onclick = ()=>escanear(false);
+$("#bSonido").onclick = e=>{
+  sonido=!sonido; const b=e.currentTarget; b.classList.toggle("on",sonido);
+  b.innerHTML = ic(sonido?"bell":"belloff") + `<span>${sonido?"Sonido":"Silencio"}</span>`;
+};
+$("#bLetra").onclick = e=>{ document.body.classList.toggle("grande"); e.currentTarget.classList.toggle("on"); pintar(); };
+$("#bAuto").onclick = e=>{
+  const b=e.currentTarget;
+  if(autoTimer){ clearInterval(autoTimer); autoTimer=null; b.classList.remove("on"); toast("Vigilancia automática apagada", "eye"); }
+  else{ autoTimer=setInterval(()=>escanear(true),60000); b.classList.add("on"); toast("Revisaré tu red cada minuto", "eye"); escanear(true); }
+};
+let anchoRadar = 0;
+window.addEventListener("resize", ()=>{ const w=$("#radar").offsetWidth; if(w!==anchoRadar){ anchoRadar=w; pintarPuntos(datos.dispositivos.filter(d=>d.en_linea)); } });
+
+hidratar();
+api("/api/estado").then(r=>{ datos=r; datos.alarmas=[]; pintar(); pintarRed(); escanear(true); })
+  .catch(()=>ponerEstado("peligro","Sin conexión","No pude hablar con el Guardián."));
+</script>
+</body>
+</html>

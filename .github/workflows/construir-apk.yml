@@ -1,0 +1,42 @@
+name: Construir APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Construir APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          mkdir -p salida
+          cp app/build/outputs/apk/debug/app-debug.apk salida/GuardianWiFi.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GuardianWiFi-apk
+          path: salida/GuardianWiFi.apk
+
+      - name: Publicar descarga
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Guardián WiFi 1.0.${{ github.run_number }}
+          body: Descarga GuardianWiFi.apk en tu Android e instálalo (permite "instalar apps desconocidas").
+          files: salida/GuardianWiFi.apk
