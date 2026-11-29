@@ -212,6 +212,43 @@ button{font:inherit;color:inherit;cursor:pointer}
 .explica b{color:var(--texto-2);font-weight:600}
 @media(max-width:860px){.mapa{grid-template-columns:1fr}.lienzo{min-height:0}}
 
+/* ---------- Vista Actividad (dominios por aparato) ---------- */
+.config-dns{background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-xl);padding:1.25rem;margin-bottom:1rem}
+.config-dns .cab{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+.config-dns .pastilla{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--primario) 16%,transparent);color:var(--primario-2);border:1px solid rgba(6,182,212,.3);flex:none}
+.config-dns .pastilla .i{width:24px;height:24px}
+.config-dns h3{margin:0;font-size:1.1rem;font-weight:700}
+.config-dns .sub{color:var(--texto-3);font-size:.85rem;margin-top:.1rem}
+.config-dns .estado-pill{margin-left:auto;display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:700;padding:.35rem .75rem;border-radius:var(--r-pill)}
+.config-dns .estado-pill.on{background:var(--ok-bg);color:var(--ok)}
+.config-dns .estado-pill.off{background:rgba(148,163,184,.14);color:var(--texto-2)}
+.config-dns .estado-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.config-dns .estado-pill.on::before{animation:parpadeo 1.2s infinite}
+.pasos-dns{list-style:none;counter-reset:p;padding:0;margin:1rem 0 0}
+.pasos-dns li{counter-increment:p;position:relative;padding:.15rem 0 .8rem 2.5rem;color:var(--texto-2);font-size:.9rem;line-height:1.5}
+.pasos-dns li b{color:var(--texto)}
+.pasos-dns li code{font-family:ui-monospace,Consolas,monospace;background:var(--bg-2);border:1px solid var(--linea-2);border-radius:6px;padding:.1rem .4rem;color:var(--primario-2);font-weight:600}
+.pasos-dns li::before{content:counter(p);position:absolute;left:0;top:0;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--sup-3);border:1px solid var(--linea-2);color:var(--texto);display:grid;place-items:center;font-weight:700;font-size:.78rem}
+.ip-dns{display:inline-flex;align-items:center;gap:.5rem;background:var(--bg-2);border:1px solid var(--linea-2);border-radius:var(--r-md);padding:.45rem .5rem .45rem .85rem;margin-top:.3rem}
+.ip-dns code{font-family:ui-monospace,Consolas,monospace;font-size:1.05rem;font-weight:700;color:var(--texto)}
+.aviso-dns{display:flex;gap:.6rem;background:var(--alerta-bg);border:1px solid rgba(245,158,11,.28);border-radius:var(--r-md);padding:.75rem .9rem;font-size:.84rem;color:#FCD9A0;line-height:1.5;margin-top:1rem}
+.aviso-dns .i{color:var(--alerta);width:18px;height:18px;margin-top:.1rem;flex:none}
+.act-grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:.9rem}
+.act-disp{background:var(--sup);border:1px solid var(--linea);border-radius:var(--r-xl);overflow:hidden}
+.act-disp .top{display:flex;align-items:center;gap:.75rem;padding:1rem 1.1rem;border-bottom:1px solid var(--linea)}
+.act-disp .cont-n{font-size:.75rem;color:var(--texto-3);margin-left:auto;background:var(--bg-2);padding:.25rem .6rem;border-radius:var(--r-pill);font-weight:600}
+.act-disp ul{list-style:none;margin:0;padding:.4rem .5rem;max-height:340px;overflow:auto}
+.act-disp li{display:flex;align-items:center;gap:.6rem;padding:.5rem .6rem;border-radius:var(--r-sm)}
+.act-disp li:hover{background:var(--sup-2)}
+.act-disp .fav{width:30px;height:30px;border-radius:8px;background:var(--sup-3);display:grid;place-items:center;color:var(--texto-2);flex:none;font-size:.85rem;font-weight:700;overflow:hidden}
+.act-disp .fav img{width:18px;height:18px}
+.act-disp .dom{min-width:0;flex:1}
+.act-disp .dom b{display:block;font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-disp .dom span{font-size:.75rem;color:var(--texto-3)}
+.act-disp .veces{font-size:.78rem;color:var(--texto-2);font-weight:700;flex:none}
+.act-vacio{grid-column:1/-1;text-align:center;padding:2.5rem 1rem;border:1px dashed var(--linea-2);border-radius:var(--r-xl);color:var(--texto-2)}
+.act-vacio .mosaico{margin:0 auto 1rem;width:56px;height:56px}.act-vacio .mosaico::after{display:none}
+
 /* Colores de cada tipo de aparato */
 .h-phone{--h:#3B82F6} .h-tablet{--h:#6366F1} .h-laptop{--h:#8B5CF6} .h-desktop{--h:#A855F7} .h-tv{--h:#EC4899}
 .h-gamepad{--h:#22C55E} .h-printer{--h:#64748B} .h-speaker{--h:#F97316} .h-watch{--h:#14B8A6} .h-camera{--h:#EF4444}
@@ -344,6 +381,7 @@ footer .i{width:14px;height:14px}
     <div class="vistas" id="vistas">
       <button class="activo" data-v="lista"><i data-i="list"></i>Lista</button>
       <button data-v="mapa"><i data-i="map"></i>Mapa</button>
+      <button data-v="actividad"><i data-i="activity"></i>Actividad</button>
     </div>
     <div class="segmentos" id="segmentos">
       <button class="activo" data-f="todos">En línea <span class="n" id="sTodos">0</span></button>
@@ -371,6 +409,8 @@ footer .i{width:14px;height:14px}
       </div>
     </aside>
   </section>
+
+  <section class="actividad" id="actividad" hidden></section>
 
   <footer><i data-i="lock"></i>Solo funciona en tu propia red · Tus datos se quedan en tu celular</footer>
 </div>
@@ -473,6 +513,11 @@ const P = {
   smartphone:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
   list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   map:'<path d="M3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/>',
+  activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  play:'<path d="M6 4l14 8-14 8z"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
   sparkles:'<path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/>'
 };
 const ic = (k) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[k]||P.unknown}</svg>`;
@@ -707,9 +752,81 @@ async function refrescarSenal(){
 function cambiarVista(v){
   vista = v;
   document.querySelectorAll("#vistas button").forEach(b=>b.classList.toggle("activo", b.dataset.v===v));
-  $("#grilla").hidden = v!=="lista"; $("#mapa").hidden = v!=="mapa"; $("#segmentos").style.display = v==="lista" ? "" : "none";
+  $("#grilla").hidden = v!=="lista"; $("#mapa").hidden = v!=="mapa"; $("#actividad").hidden = v!=="actividad";
+  $("#segmentos").style.display = v==="lista" ? "" : "none";
   clearInterval(senalTimer); senalTimer = null;
+  clearInterval(dnsTimer); dnsTimer = null;
   if(v==="mapa"){ pintarSenal(); pintarMapa(); refrescarSenal(); senalTimer = setInterval(refrescarSenal, 2000); }
+  if(v==="actividad"){ refrescarDns(); dnsTimer = setInterval(refrescarDns, 5000); }
+}
+
+/* ---------- Actividad: dominios por aparato ---------- */
+let dnsTimer = null, dnsEst = {activo:false};
+function pintarActividad(r){
+  const cont = $("#actividad");
+  if(ANDROID){
+    cont.innerHTML = `<div class="config-dns"><div class="cab">
+      <div class="pastilla">${ic("globe")}</div>
+      <div><h3>Solo en la versión de computador</h3><div class="sub">El registro de páginas necesita que el Guardián sea el “DNS” de tu red, algo que un celular no puede hacer.</div></div></div>
+      <div class="aviso-dns">${ic("info")}<div>Para ver a qué páginas se conecta cada aparato, abre el <b>Guardián WiFi en tu computador</b> (como administrador) y entra a la pestaña <b>Actividad</b>.</div></div></div>`;
+    return;
+  }
+  const dns = (r&&r.dns) || dnsEst, disp = (r&&r.dispositivos) || [];
+  const err = {admin:"Para registrar los dominios, cierra el Guardián y vuelve a abrirlo <b>como administrador</b> (clic derecho → Ejecutar como administrador). El puerto que usa el DNS lo exige.",
+               puerto:"El puerto 53 está ocupado por otro programa (otro DNS o servidor). Ciérralo e inténtalo de nuevo."}[dns.error];
+  const on = dns.activo;
+  let cfg = `<div class="config-dns"><div class="cab">
+      <div class="pastilla">${ic("globe")}</div>
+      <div><h3>Registro de páginas por aparato</h3><div class="sub">Mira a qué sitios se conecta cada dispositivo de tu casa.</div></div>
+      <span class="estado-pill ${on?"on":"off"}">${on?"Activo":"Apagado"}</span></div>`;
+  if(on){
+    cfg += `<ol class="pasos-dns">
+      <li>El Guardián ya está escuchando. Asegúrate de que en tu router el <b>DNS primario</b> apunte a este computador:
+        <div class="ip-dns"><code>${esc(dns.mi_ip)}</code><button class="btn fantasma" style="height:32px;padding:0 .6rem" onclick="copiarTexto('${esc(dns.mi_ip)}')">${ic("copy")}Copiar</button></div></li>
+      <li>A medida que los aparatos abran páginas, irán apareciendo abajo. Abre algo en otro equipo para probar.</li></ol>
+      <div class="aviso-dns">${ic("info")}<div>Mientras esté activo, el internet de la casa pasa por este computador. Si lo apagas o cierras el Guardián, vuelve a dejar el DNS del router como estaba (normalmente <b>Automático</b>).</div></div>
+      <div style="margin-top:1rem"><button class="btn peligro" id="bDnsOff">${ic("stop")}Dejar de registrar</button></div>`;
+  }else{
+    cfg += `<ol class="pasos-dns">
+      <li>Pulsa <b>Empezar a registrar</b>. El Guardián hará de “directorio telefónico” (DNS) de tu red.</li>
+      <li>En tu <b>router</b>, pon el <b>DNS primario</b> apuntando a este computador: <code>${esc(dns.mi_ip)}</code>. Déjalo en <code>1.1.1.1</code> como secundario.</li>
+      <li>Listo: verás aquí las páginas que visita cada aparato.</li></ol>
+      ${err?`<div class="aviso-dns">${ic("alert")}<div>${err}</div></div>`:""}
+      <div style="margin-top:1rem"><button class="btn primario" id="bDnsOn">${ic("play")}Empezar a registrar</button></div>`;
+  }
+  cfg += `</div>`;
+
+  let cuerpo = "";
+  if(on){
+    if(!disp.length){
+      cuerpo = `<div class="act-vacio"><div class="mosaico h-router">${ic("clock")}</div><b>Esperando actividad…</b>Abre una página en cualquier aparato de la casa y aparecerá aquí.</div>`;
+    }else{
+      const hace = t=>{ const s=(Date.now()/1000-t); if(s<60)return"hace instantes"; if(s<3600)return`hace ${Math.floor(s/60)} min`; return`hace ${Math.floor(s/3600)} h`; };
+      cuerpo = `<div class="act-grilla">` + disp.map(d=>{
+        const nombre = d.nombre || "Aparato " + d.ip;
+        return `<div class="act-disp"><div class="top">${mosaico(d.estado==="bloqueado"?"blocked":d.icono)}
+          <div class="dom"><b>${esc(nombre)}</b><span>${esc(d.ip)}</span></div>
+          <span class="cont-n">${d.total} consultas</span></div>
+          <ul>${d.dominios.map(x=>`<li>
+            <span class="fav"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(x.dominio)}&sz=32" onerror="this.style.display='none';this.parentNode.textContent='${esc(x.dominio[0].toUpperCase())}'"></span>
+            <span class="dom"><b>${esc(x.dominio)}</b><span>${hace(x.ultima)}</span></span>
+            <span class="veces">${x.veces}×</span></li>`).join("")}</ul></div>`;
+      }).join("") + `</div>`;
+    }
+  }
+  cont.innerHTML = cfg + cuerpo;
+  const on1 = $("#bDnsOn"), off1 = $("#bDnsOff");
+  if(on1) on1.onclick = async ()=>{ on1.disabled=true; on1.innerHTML=ic("clock")+"Iniciando…"; try{ dnsEst = await api("/api/dns/encender",{}); }catch(e){} refrescarDns(); };
+  if(off1) off1.onclick = async ()=>{ try{ dnsEst = await api("/api/dns/apagar",{}); }catch(e){} refrescarDns(); };
+}
+async function refrescarDns(){
+  if(ANDROID){ pintarActividad(); return; }
+  try{ const r = await api("/api/dns/estado"); dnsEst = r.dns || dnsEst; pintarActividad(r); }
+  catch(e){ pintarActividad(); }
+}
+async function copiarTexto(t){
+  if(ANDROID){ window.Android.copiar(t); toast("Copiado","copy"); return; }
+  try{ await navigator.clipboard.writeText(t); toast("Copiado","copy"); }catch(e){}
 }
 
 function pintar(){

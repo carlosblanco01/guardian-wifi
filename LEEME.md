@@ -34,6 +34,24 @@ Para instalarlo, pásalo al celular y ábrelo. Android te pedirá permitir "inst
 - **Reiniciar el módem** no saca a un intruso que conoce tu clave.
 - Úsalo solo en **tu propia red**.
 
+## 🌐 Actividad: qué páginas visita cada aparato (solo PC)
+
+En la pestaña **Actividad** el Guardián puede registrar a qué **dominios** (youtube.com, netflix.com…) se conecta cada aparato de tu red. Es para tu **red familiar**, para saber qué están haciendo tus dispositivos.
+
+Cómo funciona: el Guardián se vuelve el **DNS** de tu red (el "directorio telefónico" que traduce nombres de páginas a direcciones). Para activarlo:
+1. Abre el Guardián **como administrador** (clic derecho → Ejecutar como administrador). Necesita el puerto 53.
+2. En la pestaña Actividad pulsa **Empezar a registrar**.
+3. En tu **router**, pon el **DNS primario** apuntando a la IP de este computador (la que muestra la pantalla), y deja `1.1.1.1` como secundario.
+
+Qué verás: por cada aparato, la lista de dominios que ha pedido, cuántas veces y hace cuánto.
+
+Límites honestos:
+- Ves el **dominio**, no la página exacta ni el contenido (todo va cifrado con HTTPS).
+- **No** se pueden leer los chats de WhatsApp ni de ninguna app: usan cifrado de extremo a extremo.
+- Algunos celulares y navegadores usan **DNS cifrado (DoH)** y se saltan este registro; esos aparatos aparecerán incompletos o vacíos.
+- Mientras esté activo, el internet de la casa pasa por este computador. Si lo apagas, vuelve a dejar el DNS del router en **Automático**.
+- Esta función es **solo de la versión de computador**: un celular no puede ser el DNS de la red.
+
 ## 🎨 Diseño
 
 Modo oscuro, letra **Inter** e íconos de línea. Los colores están definidos una sola vez, al inicio del estilo (`:root`).
